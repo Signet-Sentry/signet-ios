@@ -1,0 +1,33 @@
+# The iOS sample app. Make the Xcode project with XcodeGen (brew install xcodegen; xcodegen generate) and run it on a
+# simulator. It uses the Signet package from this repository's root.
+name: VerificationSample
+options:
+  bundleIdPrefix: com.signetsentry
+  deploymentTarget: { iOS: "15.0" }
+packages:
+  Signet:
+    path: ../..
+targets:
+  VerificationSample:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: Signet
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.signetsentry.sample
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Sources/Info.plist
+      properties:
+        UILaunchScreen: {}
+        # The scheme the verification page sends the person back to. ASWebAuthenticationSession does not need it registered,
+        # but list it in your Verify settings (app_schemes).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.signetsentry.sample
+            CFBundleURLSchemes: [com.signetsentry.sample]
+        # The sample server runs on http on this Mac. A real app talks to its own https server.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
