@@ -7,11 +7,13 @@ It never reads the advertising identifier (IDFA).
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Signet-Sentry/signet-ios.git", from: "0.3.0")
+    .package(url: "https://github.com/Signet-Sentry/signet-ios.git", from: "0.4.0")
 ]
 ```
 
 In Xcode: File, Add Package Dependencies, and that address.
+
+The package ships Apple's privacy manifest (`PrivacyInfo.xcprivacy`): no tracking; a device id, coarse location (the city, region and country the server derives from the IP address, never finer than a city) and device characteristics, linked to the person and used for app functionality (fraud prevention); and the two required-reason APIs it calls, UserDefaults (CA92.1) and a file timestamp (C617.1). Xcode adds it to your app's privacy report. The manifest covers the device signals only: `presentVerification` opens Signet's hosted ID verification page, which collects the document and the face; that is described in the privacy policy (https://signetsentry.com/privacy) and the ID verification guide (https://signetsentry.com/guide/verify), not in the manifest.
 
 ## Collect a device profile
 

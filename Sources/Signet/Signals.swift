@@ -21,6 +21,7 @@ struct Env {
     var vendorId: String?
     var durableId: String?
     var durableIdSource: String?
+    var u: U? = nil
 }
 
 enum P {
@@ -60,7 +61,7 @@ enum F {
 }
 
 enum Signals {
-    static let version = "0.3.0"
+    static let version = "0.4.0"
 
     static func userAgent() -> String {
         userAgent(osVersion: osVersion(), model: hardwareModel())
@@ -77,6 +78,7 @@ enum Signals {
     static func facts(durable: DurableIdResult?, vendorId: String?) -> Env {
         let sim = simulatorBuild()
         let s = screen()
+        let debugger = c1()
         return Env(
             model: hardwareModel(),
             osVersion: osVersion(),
@@ -88,10 +90,11 @@ enum Signals {
             screenH: s.h,
             scale: s.scale,
             probe: P.mask(simulator: sim, exists: { FileManager.default.fileExists(atPath: $0) }, canWrite: P.w),
-            flags: F.make(a: c1(), simulator: sim, b: c2()),
+            flags: F.make(a: debugger, simulator: sim, b: c2()),
             vendorId: vendorId,
             durableId: durable?.id,
-            durableIdSource: durable?.source
+            durableIdSource: durable?.source,
+            u: K.make(G.read(debugger))
         )
     }
 
@@ -117,6 +120,7 @@ enum Signals {
             d["m5"] = id
             d["m6"] = f.durableIdSource
         }
+        f.u?.write(into: &d)
         return [
             "v": 2,
             "platform": "ios",

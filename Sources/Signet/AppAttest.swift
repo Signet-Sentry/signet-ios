@@ -4,8 +4,8 @@ import DeviceCheck
 import CryptoKit
 #endif
 
-/// Apple App Attest. Opt in with `SignetClient(useAppAttest: true)` and turn attestation on for your account with
-/// `PUT /v1/attestation {"mode":"monitor","apple_team_id":"..."}`.
+/// Apple App Attest. Opt in with `SignetClient(useAppAttest: true)` and turn attestation on for your account, with your Apple
+/// team ID, in the dashboard, Products → Devices → Mobile app attestation.
 enum AppAttest {
     static let keyIdKey = "com.signetsentry.appattest.keyid"
     static let registeredKey = "com.signetsentry.appattest.registered"

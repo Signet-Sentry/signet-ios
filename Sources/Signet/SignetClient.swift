@@ -20,7 +20,7 @@ public struct SignetClient: Sendable {
     /// `keychain-access-groups` entitlement; if the group is unusable the SDK keeps an app-private id instead.
     public var keychainAccessGroup: String?
     /// Prove to Signet that requests come from your genuine app on a real Apple device (App Attest, iOS 14+). Off by default; turn it on
-    /// together with attestation for your account (`PUT /v1/attestation`). Adds one round trip (the challenge) to `collect()`.
+    /// together with attestation for your account (the dashboard, Products → Devices → Mobile app attestation). Adds one round trip (the challenge) to `collect()`.
     public var useAppAttest: Bool
 
     public init(siteKey: String, baseURL: URL = URL(string: "https://signetsentry.com")!, appId: String, timeout: TimeInterval = 3,
