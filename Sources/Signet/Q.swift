@@ -14,6 +14,12 @@ import CFNetwork
 #if canImport(CoreLocation)
 import CoreLocation
 #endif
+#if canImport(CallKit) && os(iOS)
+import CallKit
+#endif
+#if canImport(LocalAuthentication)
+import LocalAuthentication
+#endif
 
 struct Q {
     var i: [String]?
@@ -27,6 +33,10 @@ struct Q {
     var l: Bool?
     var c: Date?
     var n: Date
+    var a: Bool? = nil
+    var o: Bool? = nil
+    var w: Bool? = nil
+    var m: Bool? = nil
 }
 
 struct U: Equatable {
@@ -36,6 +46,9 @@ struct U: Equatable {
     var z: Int?
     var d: Double?
     var f: Double?
+
+    /// The answers alone, without the ages that grow by themselves: what says whether anything changed.
+    var state: U { U(h: h, r: r, y: y, z: z) }
 
     func write(into o: inout [String: Any]) {
         o["n2"] = h
@@ -105,6 +118,13 @@ enum K {
         return (names.contains { n in d.contains { n.hasPrefix($0) } }, e.contains { m6(x[$0]) })
     }
 
+    /// [latitude, longitude, accuracy in metres, age in milliseconds]; nil when the accuracy is unknown (Core Location gives a negative one)
+    /// or the fix is older than 15 minutes, which Signet would not use.
+    static func m9(_ lat: Double, _ lng: Double, _ accuracy: Double, _ at: Date, _ now: Date) -> [Double]? {
+        guard accuracy > 0, now.timeIntervalSince(at) <= 900 else { return nil }
+        return [lat, lng, accuracy, (now.timeIntervalSince(at) * 1000).rounded()]
+    }
+
     static func m8(_ from: Date?, _ now: Date) -> Double? {
         guard let from, now >= from else { return nil }
         return (now.timeIntervalSince(from) / 864).rounded() / 100
@@ -129,6 +149,10 @@ enum K {
             put(64, b)
         }
         put(128, q.s)
+        put(256, q.a)
+        put(512, q.o)
+        put(1024, q.w)
+        put(2048, q.m)
         var z: Int?
         if let w = ent?[g.2] as? String, let u = q.u { z = m5(w, u) ? 0 : 1 << 2 }
         return U(h: m3(q.i, q.t, q.e), r: r, y: y, z: z, d: m8(q.c, q.n), f: nil)
@@ -136,7 +160,11 @@ enum K {
 }
 
 enum G {
-    static func read(_ k: Bool) -> Q {
+    /// The facts UIKit gives only on the main thread: whether the screen is captured, and the battery (which switches battery monitoring
+    /// on and back). `collect()` reads them there and passes them in.
+    static func ui() -> (s: Bool?, w: Bool?) { (g4(), g9()) }
+
+    static func read(_ k: Bool, _ ui: (s: Bool?, w: Bool?) = ui()) -> Q {
         Q(
             i: g1(),
             t: g2(),
@@ -145,10 +173,14 @@ enum G {
             v: Bundle.main.url(forResource: K.h.0, withExtension: K.h.1).flatMap { try? Data(contentsOf: $0) },
             u: Bundle.main.bundleIdentifier,
             x: g3(),
-            s: g4(),
+            s: ui.s,
             l: g5(),
             c: g6(),
-            n: Date()
+            n: Date(),
+            a: g7(),
+            o: g8(),
+            w: ui.w,
+            m: ProcessInfo.processInfo.isiOSAppOnMac
         )
     }
 
@@ -200,15 +232,64 @@ enum G {
         #endif
     }
 
-    static func g5() -> Bool? {
-        #if canImport(CoreLocation) && os(iOS)
+    #if canImport(CoreLocation) && os(iOS)
+    /// The last position Core Location already holds, only while the app has location permission. Never a request for one.
+    static func g0() -> CLLocation? {
         let m = CLLocationManager()
         switch m.authorizationStatus {
-        case .authorizedAlways, .authorizedWhenInUse: break
+        case .authorizedAlways, .authorizedWhenInUse: return m.location
         default: return nil
         }
-        guard let f = m.location else { return nil }
+    }
+    #endif
+
+    static func g5() -> Bool? {
+        #if canImport(CoreLocation) && os(iOS)
+        guard let f = g0() else { return nil }
         return f.sourceInformation?.isSimulatedBySoftware ?? false
+        #else
+        return nil
+        #endif
+    }
+
+    /// That position as Signet takes it (see `K.m9`), or nil without permission or a position.
+    static func g10(_ now: Date = Date()) -> [Double]? {
+        #if canImport(CoreLocation) && os(iOS)
+        guard let f = g0() else { return nil }
+        return K.m9(f.coordinate.latitude, f.coordinate.longitude, f.horizontalAccuracy, f.timestamp, now)
+        #else
+        return nil
+        #endif
+    }
+
+    static func g7() -> Bool? {
+        #if canImport(CallKit) && os(iOS)
+        return CXCallObserver().calls.contains { !$0.hasEnded }
+        #else
+        return nil
+        #endif
+    }
+
+    static func g8() -> Bool? {
+        #if canImport(LocalAuthentication)
+        var e: NSError?
+        if LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &e) { return true }
+        return e?.code == LAError.passcodeNotSet.rawValue ? false : nil
+        #else
+        return nil
+        #endif
+    }
+
+    static func g9() -> Bool? {
+        #if canImport(UIKit) && os(iOS)
+        let d = UIDevice.current, was = d.isBatteryMonitoringEnabled
+        d.isBatteryMonitoringEnabled = true
+        defer { d.isBatteryMonitoringEnabled = was }
+        switch d.batteryState {
+        case .full: return true
+        case .charging, .unplugged: return false
+        default: return nil
+        }
         #else
         return nil
         #endif

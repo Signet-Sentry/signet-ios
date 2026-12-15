@@ -22,6 +22,7 @@ struct Env {
     var durableId: String?
     var durableIdSource: String?
     var u: U? = nil
+    var l: [Double]? = nil
 }
 
 enum P {
@@ -61,7 +62,7 @@ enum F {
 }
 
 enum Signals {
-    static let version = "0.4.0"
+    static let version = "1.0.0"
 
     static func userAgent() -> String {
         userAgent(osVersion: osVersion(), model: hardwareModel())
@@ -71,11 +72,11 @@ enum Signals {
         "Signet/\(version) (iOS \(osVersion); \(model))"
     }
 
-    static func collectPayload(appId: String, durable: DurableIdResult? = nil, vendorId vendor: String? = Signals.vendorId()) throws -> Data {
-        try JSONSerialization.data(withJSONObject: body(appId: appId, facts: facts(durable: durable, vendorId: vendor)), options: [])
+    static func collectPayload(appId: String, facts f: Env) throws -> Data {
+        try JSONSerialization.data(withJSONObject: body(appId: appId, facts: f), options: [])
     }
 
-    static func facts(durable: DurableIdResult?, vendorId: String?) -> Env {
+    static func facts(durable: DurableIdResult?, vendorId: String?, ui: (s: Bool?, w: Bool?) = G.ui(), location: Bool = true) -> Env {
         let sim = simulatorBuild()
         let s = screen()
         let debugger = c1()
@@ -90,11 +91,12 @@ enum Signals {
             screenH: s.h,
             scale: s.scale,
             probe: P.mask(simulator: sim, exists: { FileManager.default.fileExists(atPath: $0) }, canWrite: P.w),
-            flags: F.make(a: debugger, simulator: sim, b: c2()),
+            flags: flags(debugger),
             vendorId: vendorId,
             durableId: durable?.id,
             durableIdSource: durable?.source,
-            u: K.make(G.read(debugger))
+            u: K.make(G.read(debugger, ui)),
+            l: location ? G.g10() : nil
         )
     }
 
@@ -121,6 +123,7 @@ enum Signals {
             d["m6"] = f.durableIdSource
         }
         f.u?.write(into: &d)
+        if let l = f.l { d["f2"] = l }
         return [
             "v": 2,
             "platform": "ios",
@@ -128,6 +131,15 @@ enum Signals {
             "d": d,
         ]
     }
+
+    /// An update for a session being watched: its id and token, and in `r` the keys the runtime block is read from, read again now.
+    static func update(appId: String, sessionId: String, token: String, u: U, flags: Int) -> [String: Any] {
+        var r: [String: Any] = ["m1": "ios", "n0": flags]
+        u.write(into: &r)
+        return ["v": 2, "platform": "ios", "app_id": appId, "session_id": sessionId, "update_token": token, "r": r]
+    }
+
+    static func flags(_ debugger: Bool) -> Int { F.make(a: debugger, simulator: simulatorBuild(), b: c2()) }
 
     static func vendorId() -> String? {
         #if canImport(UIKit)
