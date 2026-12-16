@@ -7,7 +7,7 @@ It never reads the advertising identifier (IDFA).
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Signet-Sentry/signet-ios.git", from: "1.0.0")
+    .package(url: "https://github.com/Signet-Sentry/signet-ios.git", from: "1.0.1")
 ]
 ```
 
