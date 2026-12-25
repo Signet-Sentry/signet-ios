@@ -1,0 +1,31 @@
+Signet SDK License
+
+Copyright (c) 2026 Arcadian Industries LLC. All rights reserved.
+
+This license covers the Signet SDK it comes with and its documentation (the "SDK"). The SDK is licensed to you, not sold. You use it under
+this license and the Signet terms at https://signetsentry.com/terms. Where the two differ, the terms apply.
+
+1. What you may do. You may install and use the SDK at no charge to connect your own apps, sites and servers to the Signet service. You may
+   copy it for that, and pass it on as a part of your app to your users and to those who build or run the app for you. The sample apps and
+   code examples are yours to change and use in your own products, with the Signet service.
+
+2. What you may not do. You may not
+   a. use the SDK to build, or together with, a service that takes the place of Signet;
+   b. sell, rent, publish or pass on the SDK by itself;
+   c. remove its notices, or change it other than to make it build and run in your own app;
+   d. decompile, disassemble or reverse engineer the SDK, or try to find out how its checks work or how to get around them. How they work is
+      a trade secret of Arcadian Industries LLC.
+   Rights that the law gives you and that a contract cannot take away stay yours.
+
+3. Software by others. Software by others that is in the SDK, or that it needs, keeps its own license.
+
+4. Earlier versions. A version of the SDK that came with the MIT License keeps the MIT License.
+
+5. End. This license ends when you break it, or when you may no longer use the Signet service. Then stop using the SDK, and leave it out of
+   every new version of your app.
+
+6. No warranty. The SDK is provided "as is", without warranty of any kind, express or implied, including the warranties of merchantability,
+   fitness for a particular purpose and noninfringement. As far as the law allows, Arcadian Industries LLC is liable for the SDK only as the
+   Signet terms say.
+
+Questions: support@signetsentry.com

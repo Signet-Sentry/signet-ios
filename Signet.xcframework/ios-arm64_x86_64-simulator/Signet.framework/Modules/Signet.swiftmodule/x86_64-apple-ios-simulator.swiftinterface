@@ -1,0 +1,72 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.4.4 effective-5.10 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)
+// swift-module-flags: -target x86_64-apple-ios15.0-simulator -enable-objc-interop -enable-library-evolution -language-mode 5 -O -enable-experimental-feature DebugDescriptionMacro -enable-bare-slash-regex -module-name Signet
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.4.4
+import AuthenticationServices
+import Darwin
+import Foundation
+import Swift
+import UIKit
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+extension Signet.SignetClient {
+  public func webLink(_ url: Foundation.URL, query: Swift.Bool = false) async -> Foundation.URL
+  public func openedLink(_ url: Foundation.URL) async -> Foundation.URL
+}
+public struct SignetClient : Swift.Sendable {
+  public var siteKey: Swift.String
+  public var baseURL: Foundation.URL
+  public var appId: Swift.String
+  public var timeout: Foundation.TimeInterval
+  public var useDurableId: Swift.Bool
+  public var keychainAccessGroup: Swift.String?
+  public var useAppAttest: Swift.Bool
+  public var allowLocation: Swift.Bool
+  public init(siteKey: Swift.String, baseURL: Foundation.URL = URL(string: "https://signetsentry.com")!, appId: Swift.String, timeout: Foundation.TimeInterval = 3, useDurableId: Swift.Bool = true, keychainAccessGroup: Swift.String? = nil, useAppAttest: Swift.Bool = false, allowLocation: Swift.Bool = true)
+  @discardableResult
+  public func resetDurableId() -> Swift.Bool
+  public func collect() async throws -> Swift.String
+  public static func onChange(_ callback: @escaping @Sendable () -> Swift.Void)
+  public static func onChange(_ callback: @escaping @Sendable (_ changed: [Swift.String]) -> Swift.Void)
+  public static func stopWatching() async
+}
+public enum SignetError : Swift.Error, Swift.Sendable {
+  case invalidResponse
+  case http(Swift.Int, Swift.String?)
+}
+extension Signet.SignetError : Swift.CustomStringConvertible, Foundation.LocalizedError {
+  public var description: Swift.String {
+    get
+  }
+  public var errorDescription: Swift.String? {
+    get
+  }
+}
+public enum SignetVerificationError : Swift.Error, Swift.Equatable, Swift.Sendable {
+  case invalidURL
+  case cancelled
+  case noVerificationId
+  case alreadyPresenting
+  case failed(Swift.String)
+  public static func == (a: Signet.SignetVerificationError, b: Signet.SignetVerificationError) -> Swift.Bool
+}
+extension Signet.SignetVerificationError : Swift.CustomStringConvertible, Foundation.LocalizedError {
+  public var description: Swift.String {
+    get
+  }
+  public var errorDescription: Swift.String? {
+    get
+  }
+}
+public enum SignetVerification {
+  public static func verificationId(from callback: Foundation.URL, scheme: Swift.String) -> Swift.String?
+  public static func isAppScheme(_ scheme: Swift.String) -> Swift.Bool
+  public static var defaultScheme: Swift.String? {
+    get
+  }
+}
+extension Signet.SignetVerification {
+  @_Concurrency.MainActor public static func present(_ url: Foundation.URL, callbackScheme: Swift.String? = nil, ephemeral: Swift.Bool = true) async throws -> Swift.String
+}
+@_Concurrency.MainActor public func presentVerification(_ url: Foundation.URL, callbackScheme: Swift.String? = nil, ephemeral: Swift.Bool = true) async throws -> Swift.String
