@@ -46,7 +46,8 @@ Options:
   for the permission or starts location updates. With the permission granted, iOS shows its location arrow for a moment while `collect()`
   runs. Because it is on by default, declare precise location in your App Store privacy
   details (linked to the user, app functionality) and make sure your location purpose string and App Review's rules cover fraud
-  prevention; otherwise set `false` to send none.
+  prevention; otherwise set `false` to read no location at all. (Before 1.1.1, `false` stopped the position, but while your app held the
+  permission the last known location was still read, to tell whether it was simulated.)
 - `useAppAttest` (default `false`): add Apple App Attest. Turn attestation on for your account too, in the dashboard, Products → Devices → Mobile app attestation.
 
 Per-device flags need no option: once you add your Apple key in the dashboard (Products → Devices → Per-device flags), `collect()` also
@@ -125,8 +126,8 @@ The SDK sends its requests through a `URLSession` of its own. A `URLProtocol` cl
 - State of the phone: settings of the phone and the app that matter for security, whether the screen is shared, whether a call is in
   progress (never who or what), whether a VPN or proxy is in use, battery and screen lock state, and how long ago the app was installed
 - While a session is watched (see above), the same facts again when one of them changes
-- Only if your app already has location permission: whether the last known location was simulated, and, unless `allowLocation` is
-  `false`, that location with its accuracy and age, which Signet turns into an area ID and does not keep (the SDK never asks for
+- Only if your app already has location permission, and unless `allowLocation` is `false`: whether the last known location was
+  simulated, and that location with its accuracy and age, which Signet turns into an area ID and does not keep (the SDK never asks for
   permission)
 - Never: IDFA, contacts, photos, or anything the person types
 
